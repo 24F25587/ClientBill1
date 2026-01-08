@@ -1,0 +1,55 @@
+package JavaApplication19;
+
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+// Thread class for client-side operations
+class BCl extends Thread {
+
+    @Override
+    public void run() {
+        try (Scanner sc = new Scanner(System.in)) {
+
+            // Get patient details from user
+            System.out.print("Enter Patient ID: ");
+            int patientId = sc.nextInt();
+
+            System.out.print("Enter Visit Date (YYYY-MM-DD): ");
+            String visitDate = sc.next();
+
+            System.out.print("Enter Patient Type: ");
+            String patientType = sc.next();
+
+            System.out.print("Enter Service Code: ");
+            String serviceCode = sc.next();
+
+            // Connect to server on localhost, port 5000
+            try (Socket socket = new Socket("localhost", 5000);
+                 DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+                 DataInputStream in = new DataInputStream(socket.getInputStream())) {
+
+                // Send patient data to server
+                out.writeInt(patientId);
+                out.writeUTF(visitDate);
+                out.writeUTF(patientType);
+                out.writeUTF(serviceCode);
+
+                // Receive billing information from server
+                System.out.println("\n--- BILL ---");
+                System.out.println("Insurance: " + in.readUTF());
+                System.out.println("Base Fee: " + in.readDouble());
+                System.out.println("Final Amount: " + in.readDouble());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace(); // Handle exceptions
+        }
+    }
+}
+
+public class BillingClient {
+    public static void main(String[] args) {
+        new BCl().start(); // Start client thread
+    }
+}
